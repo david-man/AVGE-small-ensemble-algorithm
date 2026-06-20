@@ -6,7 +6,7 @@ def spring_2025_data(file_path):
     data = pd.read_csv(file_path)
     piece_runtime = {}#dictionary from piece name --> runtime
     piece_names = {}#dictionary from piece name --> performers
-    seniors = set([])#set of seniors
+    names_year = {}#dictionary from performer name --> performer year
     for _, entry in data.iterrows():
         performers = entry['Performers'].split("\n")
         piece_and_time = entry['Piece']
@@ -32,21 +32,16 @@ def spring_2025_data(file_path):
                 piece_names[piece_and_time].append(name)
 
                 year_start = info.find("20")
-                #if year not given, assume not senior
-                if(year_start == -1):
-                    continue
-                else:
-                    year = info[year_start + 2: year_start + 4]
-                    if(int(year) == 25):
-                        seniors.add(name)
-    return piece_runtime, piece_names, seniors
+                year = info[year_start: year_start + 4]
+                names_year[name] = int(float(year))
+    return piece_runtime, piece_names, names_year
 
 def fall_2025_data(file_path):
     #function that ingests the formatted fall 2025 data
     data = pd.read_csv(file_path)
     piece_runtime = {}#dictionary from piece name --> runtime
     piece_names = {}#dictionary from piece name --> performers
-    seniors = set([])#set of seniors
+    names_year = {}#dictionary from performer name --> year
     for _, entry in data.iterrows():
         
         performers = entry['Performers'].split("\n")
@@ -65,6 +60,32 @@ def fall_2025_data(file_path):
                 name = info[0]
                 year = info[1]
                 piece_names[piece].append(name)
-                if(float(year) == 2026):
-                    seniors.add(name)
-    return piece_runtime, piece_names, seniors
+                names_year[name] = int(float(year))
+    return piece_runtime, piece_names, names_year
+
+def spring_2026_data(file_path):
+    data = pd.read_csv(file_path)
+    piece_runtime = {}#dictionary from piece name --> runtime
+    piece_names = {}#dictionary from piece name --> performers
+    names_year = {}#dictionary from performer name --> performer year
+    for _, entry in data.iterrows():
+        
+        performers = entry['Performers'].split("\n")
+        piece = entry['Piece Name']
+        time = entry['Time']
+        #get the runtime from the piece and time
+        piece_runtime[piece] = time
+
+
+        #get the performers for the piece
+        piece_names[piece] = []
+        for performer in performers:
+            if(performer == ""):
+                continue
+            else:
+                info = performer.split(",")
+                name = info[0]
+                year = info[1]
+                piece_names[piece].append(name)
+                names_year[name] = int(float(year))#.5 --> 0 is fine
+    return piece_runtime, piece_names, names_year
